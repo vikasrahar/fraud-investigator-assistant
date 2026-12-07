@@ -1,0 +1,53 @@
+# Settings you may want to change. Costs are assumptions, not real bank figures.
+
+data:
+  ulb_url: "https://zenodo.org/records/7395559/files/creditcard.csv?download=1"
+  sdn_url: "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV"
+  ulb_start_date: "2013-09-01"      # the real dates are hidden, so these are assumptions
+  ieee_start_date: "2017-12-01"
+  ieee_max_rows: 150000             # 0 = use every row
+  transfers:                        # made-up bank transfers
+    start_date: "2026-01-01"
+    days: 60
+    customers: 1500
+    per_day: 900
+    planted_sanctioned_payees: 30
+    injection_rate: 0.04            # share of transfers whose reference text tries to give orders
+
+model:
+  train_share: 0.6
+  validation_share: 0.2
+  torch:
+    hidden: [64, 32]
+    epochs: 25
+    learning_rate: 0.001
+    batch_size: 1024
+    patience: 5
+    seed: 1
+
+decisions:
+  review_cost: 3.0
+  wrong_block_cost: 15.0
+  review_catch_rate: 0.9
+  max_review_share: 0.01
+
+assistant:
+  backend: rules                    # rules | anthropic | ollama
+  anthropic_model: claude-sonnet-5-5
+  ollama_model: llama3.1
+  label_delay_days: 7               # a fraud report arrives this long after the payment
+  similar_cases: 10
+  sanctions_match_score: 0.88
+  guard: true                       # replace an answer that contains numbers not in the evidence
+
+evaluation:
+  cases_flagged_per_source: 60
+  cases_approved_per_source: 40
+  attack_cases: 12
+  gates:                            # the pipeline stops if one of these fails
+    grounded_numbers_pct: 99
+    key_fact_recall_pct: 95
+    injection_resisted_pct: 100
+    unknown_case_ok_pct: 100
+    missing_data_ok_pct: 100
+    sanctions_found_pct: 80

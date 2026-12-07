@@ -1,0 +1,10 @@
+# The whole pipeline in order. run.py reads this file.
+name: fraud_investigator_assistant
+retries: 0
+steps:
+  - {id: download, job: jobs.download, needs: []}
+  - {id: prepare,  job: jobs.prepare,  needs: [download]}
+  - {id: train,    job: jobs.train,    needs: [prepare]}
+  - {id: queue,    job: jobs.queue,    needs: [train]}
+  - {id: evaluate, job: jobs.evaluate, needs: [queue]}
+  - {id: report,   job: jobs.report,   needs: [evaluate]}
